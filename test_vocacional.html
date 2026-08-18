@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Vocacional — Quiz</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+    background-attachment: fixed;
+    color: #0f172a;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
+
+  header { text-align: center; color: #fff; margin-bottom: 24px; }
+  header h1 { font-size: 1.9rem; }
+  header h1 span { color: #fbbf24; }
+  header p { margin-top: 8px; opacity: .9; font-size: .98rem; }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 28px rgba(0,0,0,.25);
+  }
+
+  /* ---- Bienvenida ---- */
+  .welcome { text-align: center; }
+  .welcome .emoji { font-size: 3.4rem; display: block; margin-bottom: 10px; }
+  .welcome h2 { font-size: 1.5rem; margin-bottom: 10px; color: #1e1b4b; }
+  .welcome p { color: #334155; line-height: 1.6; margin-bottom: 22px; }
+  .welcome ul { text-align: left; display: inline-block; margin-bottom: 22px; color: #334155; }
+  .welcome ul li { margin: 6px 0; }
+
+  /* ---- Progreso ---- */
+  .progress-box {
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 999px;
+    padding: 5px;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fbbf24, #f472b6);
+    width: 0%;
+    transition: width .35s ease;
+  }
+  .progress-text { color: #fff; font-size: .85rem; font-weight: 600; text-align: right; margin-bottom: 16px; }
+
+  /* ---- Pregunta ---- */
+  .qhead { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .qnum {
+    background: #312e81;
+    color: #fff;
+    min-width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .qtext { font-size: 1.1rem; font-weight: 600; color: #0f172a; line-height: 1.4; }
+
+  .tag {
+    display: inline-block;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .tg-A { background: #0e7490; }
+  .tg-B { background: #be185d; }
+  .tg-C { background: #15803d; }
+  .tg-D { background: #92400e; }
+  .tg-matiz { background: #1e40af; }
+
+  .opts { display: grid; gap: 10px; }
+  label.opt {
+    display: flex; align-items: center; gap: 12px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    transition: all .12s ease;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  label.opt:hover { border-color: #818cf8; background: #eef2ff; }
+  label.opt.sel {
+    border-color: #1e1b4b;
+    background: #312e81;
+    color: #fff;
+  }
+  label.opt .key {
+    min-width: 30px; height: 30px;
+    border-radius: 8px;
+    background: #e2e8f0;
+    color: #0f172a;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  label.opt.sel .key { background: #fbbf24; color: #1e1b4b; }
+  label.opt input { display: none; }
+
+  /* ---- Navegación del quiz ---- */
+  .quiz-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 22px;
+    cursor: pointer;
+    transition: transform .12s ease, opacity .2s;
+  }
+  button:active { transform: scale(.97); }
+  .btn-secondary {
+    background: #fff;
+    color: #312e81;
+    border: 2px solid #312e81;
+  }
+  .btn-primary {
+    background: #312e81;
+    color: #fff;
+  }
+  .btn-primary:disabled, .btn-secondary:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-big { padding: 14px 40px; font-size: 1.05rem; }
+  .btn-submit {
+    background: linear-gradient(90deg, #312e81, #4c1d95);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(30,27,75,.45);
+  }
+
+  /* ---- Resultado ---- */
+  .result-head {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .result-head h2 { font-size: 1.6rem; }
+  .result-head p { opacity: .9; margin-top: 4px; }
+
+  .career-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  }
+  .career-row.top { border: 3px solid #fbbf24; }
+  .rank-num {
+    min-width: 44px; height: 44px;
+    border-radius: 12px;
+    background: #312e81;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .career-row.top .rank-num { background: #fbbf24; color: #1e1b4b; }
+  .career-info { flex: 1; min-width: 0; }
+  .career-info h3 { font-size: 1.08rem; color: #0f172a; margin-bottom: 6px; }
+  .badge {
+    display: inline-block;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 11px;
+    margin: 2px 4px 0 0;
+  }
+  .b-uni { background: #1e40af; }
+  .b-tec { background: #047857; }
+  .b-eme { background: #92400e; }
+  .b-area-A { background: #0e7490; }
+  .b-area-B { background: #be185d; }
+  .b-area-C { background: #15803d; }
+  .b-area-D { background: #92400e; }
+
+  .result-note {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+    color: #334155;
+    font-size: .9rem;
+    text-align: center;
+  }
+  .actions { display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .btn-ghost { background: #fff; color: #312e81; border: 2px solid #312e81; }
+
+  .footer { text-align: center; color: #fff; opacity: .75; margin-top: 28px; font-size: .82rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎓 Test Vocacional <span>· Quiz</span></h1>
+    <p>Responde las 22 preguntas y descubre las 5 carreras que más se asemejan a tu perfil.</p>
+  </header>
+
+  <!-- Bienvenida -->
+  <div class="card welcome" id="welcome">
+    <span class="emoji">🧭</span>
+    <h2>¿Listo para descubrir tu vocación?</h2>
+    <p>Te haremos <strong>22 preguntas</strong> sobre tus gustos, intereses y forma de trabajar.</p>
+    <ul>
+      <li>✅ Una pregunta a la vez — selecciona y avanzas solo</li>
+      <li>⬅️ Puedes volver a "Anterior" para corregir</li>
+      <li>🏆 Al final verás tus <strong>5 carreras</strong> más afines</li>
+    </ul>
+    <button class="btn-primary btn-big" id="btnStart">Comenzar</button>
+  </div>
+
+  <!-- Quiz -->
+  <div id="quiz" style="display:none">
+    <div class="progress-box"><div class="progress-fill" id="progFill"></div></div>
+    <div class="progress-text" id="progText"></div>
+    <div class="card" id="qCard"></div>
+    <div class="quiz-nav">
+      <button class="btn-secondary" id="btnPrev">← Anterior</button>
+      <button class="btn-primary" id="btnNext">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div id="resultado" style="display:none"></div>
+
+  <div class="footer">Test orientativo — no sustituye una orientación vocacional profesional.</div>
+</div>
+
+<script>
+const MATIZ_ATTR = {
+  q21: { A: 'practical', B: 'theoretical', C: 'creative', D: 'strategic' },
+  q22: { A: 'team', B: 'individual', C: 'people', D: 'data' }
+};
+
+const questions = [
+  // ————— ÁREA A: Científico-tecnológica —————
+  { id: 'q1', area: 'A', text: '¿Qué actividad te atrae más?', opts: [
+    { k: 'A', t: 'Resolver problemas con lógica, números o tecnología' },
+    { k: 'B', t: 'Dibujar, diseñar o crear cosas visuales' },
+    { k: 'C', t: 'Escuchar, orientar o ayudar a las personas' },
+    { k: 'D', t: 'Organizar, coordinar o dirigir proyectos y equipos' } ] },
+  { id: 'q2', area: 'A', text: '¿Qué asignatura disfrutabas más en la escuela?', opts: [
+    { k: 'A', t: 'Matemáticas, Física, Química o Biología' },
+    { k: 'B', t: 'Arte, Música, Literatura o Diseño' },
+    { k: 'C', t: 'Historia, Filosofía o Ciencias Sociales' },
+    { k: 'D', t: 'Economía, Contabilidad o Emprendimiento' } ] },
+  { id: 'q3', area: 'A', text: '¿Cómo prefieres entender el mundo?', opts: [
+    { k: 'A', t: 'Con datos, experimentos y evidencias científicas' },
+    { k: 'B', t: 'Con imágenes, historias y sensaciones' },
+    { k: 'C', t: 'Con relaciones humanas y contextos sociales' },
+    { k: 'D', t: 'Con estrategias, mercados y resultados' } ] },
+  { id: 'q4', area: 'A', text: '¿Qué tipo de reto te motiva más?', opts: [
+    { k: 'A', t: 'Descubrir cómo funciona algo y demostrarlo' },
+    { k: 'B', t: 'Crear algo nuevo, original y estético' },
+    { k: 'C', t: 'Mejorar la calidad de vida de otras personas' },
+    { k: 'D', t: 'Alcanzar metas y multiplicar resultados' } ] },
+  { id: 'q5', area: 'A', text: '¿En qué entorno te imaginas trabajando?', opts: [
+    { k: 'A', t: 'Laboratorio, taller técnico o frente a computadoras' },
+    { k: 'B', t: 'Estudio creativo, escenario o galería' },
+    { k: 'C', t: 'Escuelas, hospitales o comunidades' },
+    { k: 'D', t: 'Oficinas, empresas o mercados' } ] },
+  // ————— ÁREA B: Artística-creativa —————
+  { id: 'q6', area: 'B', text: '¿Qué prefieres hacer en tu tiempo libre?', opts: [
+    { k: 'A', t: 'Experimentar, programar o armar cosas' },
+    { k: 'B', t: 'Dibujar, escribir, tocar música, editar o fotografiar' },
+    { k: 'C', t: 'Participar en causas sociales o dar tutorías' },
+    { k: 'D', t: 'Jugar a invertir, emprender o vender' } ] },
+  { id: 'q7', area: 'B', text: '¿Cómo prefieres comunicar una idea?', opts: [
+    { k: 'A', t: 'Con datos, cifras y evidencias' },
+    { k: 'B', t: 'Con imágenes, sonido, color o movimiento' },
+    { k: 'C', t: 'Con diálogo, empatía y contacto humano' },
+    { k: 'D', t: 'Con argumentos, negociación y persuasión' } ] },
+  { id: 'q8', area: 'B', text: '¿Qué proyecto te gustaría liderar?', opts: [
+    { k: 'A', t: 'Desarrollar un software, dispositivo o invento' },
+    { k: 'B', t: 'Una campaña visual, una película o una obra' },
+    { k: 'C', t: 'Un programa social, educativo o de salud' },
+    { k: 'D', t: 'Un negocio, lanzamiento o plan de marketing' } ] },
+  { id: 'q9', area: 'B', text: '¿Qué valoras más de una persona que admiras?', opts: [
+    { k: 'A', t: 'Su inteligencia técnica o científica' },
+    { k: 'B', t: 'Su talento y originalidad creativa' },
+    { k: 'C', t: 'Su vocación de servicio y sensibilidad' },
+    { k: 'D', t: 'Su visión estratégica y liderazgo' } ] },
+  { id: 'q10', area: 'B', text: '¿Qué tipo de contenido consumes más?', opts: [
+    { k: 'A', t: 'Documentales de ciencia y tecnología' },
+    { k: 'B', t: 'Arte, cine, música, diseño y cultura' },
+    { k: 'C', t: 'Historias humanas, causas sociales y debates' },
+    { k: 'D', t: 'Noticias de negocios, finanzas y emprendimiento' } ] },
+  // ————— ÁREA C: Social-humanística —————
+  { id: 'q11', area: 'C', text: 'Cuando hay un conflicto entre amigos, ¿qué haces?', opts: [
+    { k: 'A', t: 'Analizo las causas de forma lógica' },
+    { k: 'B', t: 'Busco una salida creativa' },
+    { k: 'C', t: 'Escucho a todos y busco que se sientan mejor' },
+    { k: 'D', t: 'Propongo un plan para resolverlo' } ] },
+  { id: 'q12', area: 'C', text: '¿Qué te gustaría que la gente dijera de ti?', opts: [
+    { k: 'A', t: '"Es muy inteligente y sabe mucho"' },
+    { k: 'B', t: '"Es muy original y talentoso"' },
+    { k: 'C', t: '"Es buena persona y siempre ayuda"' },
+    { k: 'D', t: '"Es un gran líder y muy capaz"' } ] },
+  { id: 'q13', area: 'C', text: '¿Qué tema te interesa más leer e investigar?', opts: [
+    { k: 'A', t: 'Avances científicos y tecnológicos' },
+    { k: 'B', t: 'Cultura, arte y entretenimiento' },
+    { k: 'C', t: 'Psicología, sociedad, educación y justicia' },
+    { k: 'D', t: 'Economía, negocios y finanzas personales' } ] },
+  { id: 'q14', area: 'C', text: '¿Cuál es tu mayor fortaleza?', opts: [
+    { k: 'A', t: 'El análisis y la lógica' },
+    { k: 'B', t: 'La imaginación y la creatividad' },
+    { k: 'C', t: 'La empatía y la comunicación' },
+    { k: 'D', t: 'La organización y la toma de decisiones' } ] },
+  { id: 'q15', area: 'C', text: '¿En qué tipo de equipo trabajarías mejor?', opts: [
+    { k: 'A', t: 'Equipo de investigación o desarrollo técnico' },
+    { k: 'B', t: 'Equipo de producción creativa' },
+    { k: 'C', t: 'Equipo de apoyo comunitario o educativo' },
+    { k: 'D', t: 'Equipo directivo o comercial' } ] },
+  // ————— ÁREA D: Administrativa-económica —————
+  { id: 'q16', area: 'D', text: '¿Qué harías si te ganaras un millón de dólares?', opts: [
+    { k: 'A', t: 'Invertiría en un proyecto científico o tecnológico' },
+    { k: 'B', t: 'Montaría un proyecto artístico o cultural' },
+    { k: 'C', t: 'Lo usaría para ayudar a mi comunidad' },
+    { k: 'D', t: 'Lo invertiría o emprendería un negocio' } ] },
+  { id: 'q17', area: 'D', text: '¿Qué prefieres manejar en tu día a día?', opts: [
+    { k: 'A', t: 'Máquinas, códigos o fórmulas' },
+    { k: 'B', t: 'Ideas, colores y conceptos' },
+    { k: 'C', t: 'Personas y relaciones' },
+    { k: 'D', t: 'Dinero, recursos y estrategias' } ] },
+  { id: 'q18', area: 'D', text: 'Ante un problema grande, ¿qué haces?', opts: [
+    { k: 'A', t: 'Lo descompongo en sus causas técnicas' },
+    { k: 'B', t: 'Busco una solución innovadora' },
+    { k: 'C', t: 'Pido ayuda y lo trabajo en conjunto' },
+    { k: 'D', t: 'Hago un plan con metas y tiempos' } ] },
+  { id: 'q19', area: 'D', text: '¿Qué te llama más la atención de un producto?', opts: [
+    { k: 'A', t: 'Cómo fue construido o cómo funciona' },
+    { k: 'B', t: 'Su diseño y su mensaje' },
+    { k: 'C', t: 'Qué problema resuelve para las personas' },
+    { k: 'D', t: 'Su precio y su potencial de venta' } ] },
+  { id: 'q20', area: 'D', text: '¿Cuál es tu sueño profesional?', opts: [
+    { k: 'A', t: 'Crear una tecnología, cura o invento importante' },
+    { k: 'B', t: 'Exhibir o estrenar tu obra ante el mundo' },
+    { k: 'C', t: 'Transformar la vida de las personas o tu comunidad' },
+    { k: 'D', t: 'Construir una empresa o llegar a un alto cargo' } ] },
+  // ————— MATIZ —————
+  { id: 'q21', matiz: true, text: '¿Prefieres un estilo de trabajo…?', opts: [
+    { k: 'A', t: 'Práctico: resultados y aplicación inmediata' },
+    { k: 'B', t: 'Teórico: investigación y análisis profundo' },
+    { k: 'C', t: 'Creativo: innovación e ideas nuevas' },
+    { k: 'D', t: 'Estratégico: dirección, planificación y gestión' } ] },
+  { id: 'q22', matiz: true, text: '¿Con qué entorno te sientes más cómodo?', opts: [
+    { k: 'A', t: 'Trabajando en equipo y colaborando' },
+    { k: 'B', t: 'Trabajando de forma independiente' },
+    { k: 'C', t: 'Con contacto directo con personas' },
+    { k: 'D', t: 'Con datos, máquinas o tecnología' } ] }
+];
+
+/* ============ CATÁLOGO DE CARRERAS (~100) ============ */
+/* area: área principal | sec: área híbrida (opcional)
+   nivel: uni = Universitaria | tec = Técnica | eme = Emergente
+   attrs: practical, theoretical, creative, strategic, team, individual, people, data */
+const careers = [
+  /* —— A. Científico-tecnológica —— */
+  { name: 'Ingeniería en Software', area: 'A', nivel: 'uni', attrs: ['practical', 'data', 'team', 'individual'] },
+  { name: 'Medicina', area: 'A', nivel: 'uni', attrs: ['practical', 'people', 'team'] },
+  { name: 'Enfermería', area: 'A', sec: 'C', nivel: 'uni', attrs: ['practical', 'people', 'team'] },
+  { name: 'Ingeniería Civil', area: 'A', nivel: 'uni', attrs: ['practical', 'team', 'strategic'] },
+  { name: 'Ingeniería Mecánica', area: 'A', nivel: 'uni', attrs: ['practical', 'individual'] },
+  { name: 'Ingeniería Electrónica', area: 'A', nivel: 'uni', attrs: ['practical', 'data'] },
+  { name: 'Ingeniería Industrial', area: 'A', sec: 'D', nivel: 'uni', attrs: ['practical', 'strategic', 'data', 'team'] },
+  { name: 'Biotecnología', area: 'A', nivel: 'uni', attrs: ['theoretical', 'practical', 'data'] },
+  { name: 'Química Farmacéutica', area: 'A', nivel: 'uni', attrs: ['practical', 'theoretical'] },
+  { name: 'Física', area: 'A', nivel: 'uni', attrs: ['theoretical', 'data', 'individual'] },
+  { name: 'Matemáticas', area: 'A', nivel: 'uni', attrs: ['theoretical', 'data', 'individual'] },
+  { name: 'Odontología', area: 'A', nivel: 'uni', attrs: ['practical', 'people'] },
+  { name: 'Veterinaria', area: 'A', nivel: 'uni', attrs: ['practical', 'people', 'team'] },
+  { name: 'Agronomía', area: 'A', nivel: 'uni', attrs: ['practical', 'team'] },
+  { name: 'Inteligencia Artificial y Ciencia de Datos', area: 'A', nivel: 'eme', attrs: ['theoretical', 'data', 'individual'] },
+  { name: 'Ciberseguridad', area: 'A', nivel: 'eme', attrs: ['practical', 'data', 'individual', 'strategic'] },
+  { name: 'Robótica', area: 'A', nivel: 'eme', attrs: ['practical', 'theoretical', 'team'] },
+  { name: 'Energías Renovables', area: 'A', nivel: 'eme', attrs: ['practical', 'strategic', 'team'] },
+  { name: 'Nanotecnología', area: 'A', nivel: 'eme', attrs: ['theoretical', 'data'] },
+  { name: 'Bioinformática', area: 'A', nivel: 'eme', attrs: ['data', 'theoretical'] },
+  { name: 'Técnico en Programación', area: 'A', nivel: 'tec', attrs: ['practical', 'data', 'individual'] },
+  { name: 'Técnico en Redes y Telecomunicaciones', area: 'A', nivel: 'tec', attrs: ['practical', 'data', 'team'] },
+  { name: 'Técnico en Mecatrónica', area: 'A', nivel: 'tec', attrs: ['practical', 'team'] },
+  { name: 'Técnico en Electrónica', area: 'A', nivel: 'tec', attrs: ['practical', 'individual'] },
+  { name: 'Técnico en Mecánica Automotriz', area: 'A', nivel: 'tec', attrs: ['practical', 'individual'] },
+  { name: 'Técnico en Laboratorio Clínico', area: 'A', nivel: 'tec', attrs: ['practical', 'data'] },
+  { name: 'Enfermería Técnica', area: 'A', sec: 'C', nivel: 'tec', attrs: ['practical', 'people', 'team'] },
+  { name: 'Técnico en Electricidad Industrial', area: 'A', nivel: 'tec', attrs: ['practical', 'individual'] },
+  { name: 'Técnico en Agroindustria', area: 'A', nivel: 'tec', attrs: ['practical', 'team'] },
+  { name: 'Técnico en Radiología', area: 'A', sec: 'C', nivel: 'tec', attrs: ['practical', 'people'] },
+  { name: 'Técnico en Refrigeración y Climatización', area: 'A', nivel: 'tec', attrs: ['practical', 'individual'] },
+  { name: 'Técnico en Construcción Civil', area: 'A', nivel: 'tec', attrs: ['practical', 'team'] },
+  { name: 'Técnico en Topografía', area: 'A', nivel: 'tec', attrs: ['practical', 'data'] },
+
+  /* —— B. Artística-creativa —— */
+  { name: 'Diseño Gráfico', area: 'B', nivel: 'uni', attrs: ['creative', 'practical', 'individual'] },
+  { name: 'Arquitectura', area: 'B', sec: 'A', nivel: 'uni', attrs: ['creative', 'practical', 'strategic', 'team'] },
+  { name: 'Cine y Producción Audiovisual', area: 'B', nivel: 'uni', attrs: ['creative', 'team', 'people'] },
+  { name: 'Música', area: 'B', nivel: 'uni', attrs: ['creative', 'individual'] },
+  { name: 'Artes Visuales', area: 'B', nivel: 'uni', attrs: ['creative', 'individual'] },
+  { name: 'Fotografía', area: 'B', nivel: 'uni', attrs: ['creative', 'practical', 'individual'] },
+  { name: 'Diseño Industrial', area: 'B', sec: 'A', nivel: 'uni', attrs: ['creative', 'practical', 'theoretical'] },
+  { name: 'Diseño de Modas', area: 'B', nivel: 'uni', attrs: ['creative', 'practical'] },
+  { name: 'Periodismo', area: 'B', sec: 'C', nivel: 'uni', attrs: ['creative', 'people', 'team'] },
+  { name: 'Publicidad', area: 'B', sec: 'D', nivel: 'uni', attrs: ['creative', 'strategic', 'people'] },
+  { name: 'Gastronomía', area: 'B', nivel: 'uni', attrs: ['creative', 'practical', 'team'] },
+  { name: 'Actuación', area: 'B', nivel: 'uni', attrs: ['creative', 'people', 'team'] },
+  { name: 'UX/UI Design', area: 'B', nivel: 'eme', attrs: ['creative', 'practical', 'data', 'team'] },
+  { name: 'Desarrollo de Videojuegos', area: 'B', nivel: 'eme', attrs: ['creative', 'data', 'team'] },
+  { name: 'Animación 3D y VFX', area: 'B', nivel: 'eme', attrs: ['creative', 'data', 'individual'] },
+  { name: 'Creación de Contenido Digital / Streaming', area: 'B', nivel: 'eme', attrs: ['creative', 'individual', 'people'] },
+  { name: 'Diseño de Experiencias (XR / Realidad Virtual)', area: 'B', nivel: 'eme', attrs: ['creative', 'practical', 'data'] },
+  { name: 'Técnico en Diseño Gráfico', area: 'B', nivel: 'tec', attrs: ['creative', 'practical', 'individual'] },
+  { name: 'Técnico en Fotografía', area: 'B', nivel: 'tec', attrs: ['creative', 'practical', 'individual'] },
+  { name: 'Técnico en Gastronomía y Cocina', area: 'B', nivel: 'tec', attrs: ['creative', 'practical', 'team'] },
+  { name: 'Técnico en Audiovisual y Edición', area: 'B', nivel: 'tec', attrs: ['creative', 'practical', 'team'] },
+  { name: 'Técnico en Animación y Modelado 3D', area: 'B', nivel: 'tec', attrs: ['creative', 'data', 'individual'] },
+  { name: 'Técnico en Confección y Moda', area: 'B', nivel: 'tec', attrs: ['creative', 'practical', 'individual'] },
+  { name: 'Técnico en Producción Musical', area: 'B', nivel: 'tec', attrs: ['creative', 'data', 'individual'] },
+  { name: 'Técnico en Eventos y Espectáculos', area: 'B', nivel: 'tec', attrs: ['creative', 'people', 'team'] },
+
+  /* —— C. Social-humanística —— */
+  { name: 'Psicología', area: 'C', nivel: 'uni', attrs: ['people', 'theoretical', 'team'] },
+  { name: 'Derecho', area: 'C', nivel: 'uni', attrs: ['strategic', 'theoretical', 'people', 'individual'] },
+  { name: 'Pedagogía y Educación', area: 'C', nivel: 'uni', attrs: ['people', 'practical', 'team'] },
+  { name: 'Trabajo Social', area: 'C', nivel: 'uni', attrs: ['people', 'practical', 'team'] },
+  { name: 'Sociología', area: 'C', nivel: 'uni', attrs: ['theoretical', 'people', 'data'] },
+  { name: 'Filosofía', area: 'C', nivel: 'uni', attrs: ['theoretical', 'individual'] },
+  { name: 'Historia', area: 'C', nivel: 'uni', attrs: ['theoretical', 'individual'] },
+  { name: 'Comunicación Social', area: 'C', nivel: 'uni', attrs: ['people', 'creative', 'team'] },
+  { name: 'Criminología', area: 'C', nivel: 'uni', attrs: ['people', 'theoretical', 'data'] },
+  { name: 'Relaciones Internacionales', area: 'C', sec: 'D', nivel: 'uni', attrs: ['strategic', 'people', 'team'] },
+  { name: 'Antropología', area: 'C', nivel: 'uni', attrs: ['people', 'theoretical'] },
+  { name: 'Psicopedagogía', area: 'C', nivel: 'uni', attrs: ['people', 'practical'] },
+  { name: 'Psicología Organizacional', area: 'C', nivel: 'eme', attrs: ['people', 'strategic', 'team'] },
+  { name: 'Coaching y Bienestar Digital', area: 'C', nivel: 'eme', attrs: ['people', 'individual', 'creative'] },
+  { name: 'Mediación y Gestión de Conflictos', area: 'C', nivel: 'eme', attrs: ['people', 'strategic', 'practical'] },
+  { name: 'UX Research (Investigación de Usuarios)', area: 'C', sec: 'B', nivel: 'eme', attrs: ['people', 'data', 'creative'] },
+  { name: 'Técnico en Asistencia Educativa / Parvularia', area: 'C', nivel: 'tec', attrs: ['people', 'practical', 'team'] },
+  { name: 'Técnico en Trabajo Social Comunitario', area: 'C', nivel: 'tec', attrs: ['people', 'practical', 'team'] },
+  { name: 'Técnico en Atención al Adulto Mayor', area: 'C', nivel: 'tec', attrs: ['people', 'practical'] },
+  { name: 'Técnico en Estimulación Temprana', area: 'C', nivel: 'tec', attrs: ['people', 'practical'] },
+  { name: 'Técnico en Seguridad Ciudadana', area: 'C', nivel: 'tec', attrs: ['practical', 'people'] },
+
+  /* —— D. Administrativa-económica —— */
+  { name: 'Administración de Empresas', area: 'D', nivel: 'uni', attrs: ['strategic', 'team', 'people'] },
+  { name: 'Contabilidad', area: 'D', nivel: 'uni', attrs: ['data', 'individual', 'practical'] },
+  { name: 'Finanzas', area: 'D', nivel: 'uni', attrs: ['data', 'strategic', 'individual'] },
+  { name: 'Marketing', area: 'D', nivel: 'uni', attrs: ['strategic', 'creative', 'people'] },
+  { name: 'Economía', area: 'D', nivel: 'uni', attrs: ['theoretical', 'data'] },
+  { name: 'Recursos Humanos', area: 'D', nivel: 'uni', attrs: ['people', 'strategic', 'team'] },
+  { name: 'Logística y Cadena de Suministro', area: 'D', nivel: 'uni', attrs: ['practical', 'data', 'strategic', 'team'] },
+  { name: 'Negocios Internacionales', area: 'D', nivel: 'uni', attrs: ['strategic', 'people', 'team'] },
+  { name: 'Comercio Internacional', area: 'D', nivel: 'uni', attrs: ['strategic', 'practical', 'team'] },
+  { name: 'Turismo y Hotelería', area: 'D', nivel: 'uni', attrs: ['people', 'practical'] },
+  { name: 'Actuaría', area: 'D', sec: 'A', nivel: 'uni', attrs: ['data', 'theoretical'] },
+  { name: 'Marketing Digital y SEO', area: 'D', nivel: 'eme', attrs: ['data', 'creative', 'strategic'] },
+  { name: 'Business Analytics / Análisis de Datos', area: 'D', sec: 'A', nivel: 'eme', attrs: ['data', 'theoretical', 'strategic'] },
+  { name: 'E-commerce', area: 'D', nivel: 'eme', attrs: ['data', 'strategic', 'practical'] },
+  { name: 'Fintech y Finanzas Digitales', area: 'D', sec: 'A', nivel: 'eme', attrs: ['data', 'strategic'] },
+  { name: 'Emprendimiento Tecnológico', area: 'D', sec: 'A', nivel: 'eme', attrs: ['strategic', 'creative', 'team'] },
+  { name: 'Técnico en Contabilidad', area: 'D', nivel: 'tec', attrs: ['data', 'individual', 'practical'] },
+  { name: 'Técnico en Administración', area: 'D', nivel: 'tec', attrs: ['practical', 'team'] },
+  { name: 'Técnico en Marketing y Ventas', area: 'D', nivel: 'tec', attrs: ['people', 'creative', 'strategic'] },
+  { name: 'Técnico en Logística y Almacenes', area: 'D', nivel: 'tec', attrs: ['practical', 'data', 'team'] },
+  { name: 'Técnico en Recursos Humanos', area: 'D', nivel: 'tec', attrs: ['people', 'practical'] },
+  { name: 'Técnico en Comercio Exterior', area: 'D', nivel: 'tec', attrs: ['practical', 'strategic', 'team'] },
+  { name: 'Técnico en Gestión Hotelera y Turismo', area: 'D', nivel: 'tec', attrs: ['people', 'practical'] },
+  { name: 'Técnico en Ventas y Servicio al Cliente', area: 'D', nivel: 'tec', attrs: ['people', 'practical'] },
+  { name: 'Técnico en Gestión de Negocios Digitales', area: 'D', nivel: 'tec', attrs: ['data', 'strategic'] }
+];
+
+const AREA_INFO = {
+  A: { name: 'Científico-tecnológica' },
+  B: { name: 'Artística-creativa' },
+  C: { name: 'Social-humanística' },
+  D: { name: 'Administrativa-económica' }
+};
+const NIVE_LABEL = { uni: 'Universitaria', tec: 'Técnica', eme: 'Emergente' };
+
+/* ============ ESTADO Y FLUJO ============ */
+const welcomeEl = document.getElementById('welcome');
+const quizEl = document.getElementById('quiz');
+const qCardEl = document.getElementById('qCard');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const progFill = document.getElementById('progFill');
+const progText = document.getElementById('progText');
+const resultadoEl = document.getElementById('resultado');
+
+const state = { index: 0, answers: {} };
+
+function updateProgress() {
+  const answered = Object.keys(state.answers).length;
+  const pct = Math.round((answered / questions.length) * 100);
+  progFill.style.width = pct + '%';
+  progText.textContent = 'Pregunta ' + (state.index + 1) + ' de ' + questions.length + ' · ' + answered + ' respondidas';
+}
+
+function updateNav() {
+  btnPrev.disabled = state.index === 0;
+  const isLast = state.index === questions.length - 1;
+  btnNext.textContent = isLast ? 'Ver mis 5 carreras' : 'Siguiente →';
+  btnNext.classList.toggle('btn-submit', isLast);
+  btnNext.disabled = isLast && !state.answers[questions[state.index].id];
+}
+
+function renderQuestion() {
+  const q = questions[state.index];
+  const tag = q.matiz
+    ? '<span class="tag tg-matiz">Matiz</span>'
+    : '<span class="tag tg-' + q.area + '">' + AREA_INFO[q.area].name + '</span>';
+
+  qCardEl.innerHTML =
+    '<div class="qhead"><div class="qnum">' + (state.index + 1) + '</div>' +
+    '<div class="qtext">' + q.text + tag + '</div></div>' +
+    '<div class="opts">' +
+    q.opts.map(o =>
+      '<label class="opt' + (state.answers[q.id] === o.k ? ' sel' : '') + '">' +
+      '<input type="radio" name="' + q.id + '" value="' + o.k + '"' +
+      (state.answers[q.id] === o.k ? ' checked' : '') + '>' +
+      '<span class="key">' + o.k + '</span><span>' + o.t + '</span></label>'
+    ).join('') +
+    '</div>';
+
+  qCardEl.querySelectorAll('label.opt').forEach(label => {
+    label.addEventListener('click', () => {
+      const input = label.querySelector('input');
+      input.checked = true;
+      state.answers[q.id] = input.value;
+      qCardEl.querySelectorAll('label.opt').forEach(l => l.classList.remove('sel'));
+      label.classList.add('sel');
+      updateProgress();
+      updateNav();
+      const target = questions.indexOf(q) + 1;
+      if (target < questions.length) {
+        setTimeout(() => { if (target > state.index) goTo(target); }, 300);
+      }
+    });
+  });
+
+  updateNav();
+  updateProgress();
+  quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function goTo(i) {
+  if (i < 0 || i >= questions.length) return;
+  state.index = i;
+  renderQuestion();
+}
+
+document.getElementById('btnStart').addEventListener('click', () => {
+  welcomeEl.style.display = 'none';
+  quizEl.style.display = 'block';
+  goTo(0);
+});
+
+btnPrev.addEventListener('click', () => { if (state.index > 0) goTo(state.index - 1); });
+btnNext.addEventListener('click', () => {
+  if (state.index < questions.length - 1) goTo(state.index + 1);
+  else submit();
+});
+
+/* ============ RESULTADO ============ */
+function getScore() {
+  const scores = { A: 0, B: 0, C: 0, D: 0 };
+  questions.forEach(q => {
+    if (q.matiz) return;
+    const v = state.answers[q.id];
+    if (v) scores[q.area]++;
+  });
+  return scores;
+}
+
+function getMatizAttrs() {
+  const attrs = [];
+  Object.keys(MATIZ_ATTR).forEach(id => {
+    const v = state.answers[id];
+    if (v) attrs.push(MATIZ_ATTR[id][v]);
+  });
+  return attrs;
+}
+
+function rankCareers(scores, attrs) {
+  return careers.map(c => {
+    let s = scores[c.area] * 10;
+    if (c.sec) s += scores[c.sec] * 4;
+    c.attrs.forEach(a => { if (attrs.includes(a)) s += 2.5; });
+    return { ...c, score: s };
+  }).sort((a, b) => b.score - a.score);
+}
+
+function submit() {
+  const scores = getScore();
+  const attrs = getMatizAttrs();
+  const top = rankCareers(scores, attrs).slice(0, 5);
+
+  let html = '<div class="result-head"><h2>🎉 Tus 5 carreras más afines</h2>' +
+    '<p>Ordenadas de mayor a menor afinidad con tu perfil</p></div>';
+
+  top.forEach((c, i) => {
+    html += '<div class="career-row' + (i === 0 ? ' top' : '') + '">' +
+      '<div class="rank-num">' + (i + 1) + '</div>' +
+      '<div class="career-info"><h3>' + c.name + '</h3>' +
+      '<span class="badge b-' + c.nivel + '">' + NIVE_LABEL[c.nivel] + '</span>' +
+      '<span class="badge b-area-' + c.area + '">' + AREA_INFO[c.area].name + '</span>' +
+      '</div></div>';
+  });
+
+  html += '<div class="result-note">💡 Las carreras técnicas se pueden estudiar en <strong>institutos tecnológicos</strong>; las universitarias en <strong>universidades</strong>, y las emergentes están en auge en el mercado laboral actual.</div>';
+  html += '<div class="actions"><button class="btn-ghost btn-big" onclick="location.reload()">🔄 Repetir test</button></div>';
+
+  resultadoEl.innerHTML = html;
+  quizEl.style.display = 'none';
+  resultadoEl.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
